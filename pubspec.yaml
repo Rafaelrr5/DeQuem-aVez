@@ -1,0 +1,42 @@
+name: dequem_avez
+description: Agenda do volante compartilhado entre dois amigos.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^2.6.0
+  shared_preferences: ^2.3.0
+  path_provider: ^2.1.4
+  intl: ^0.20.2
+  uuid: ^4.5.0
+  window_manager: ^0.4.0
+
+  # Firestore sync (optional — activated once `flutterfire configure` runs and
+  # kUseFirestore is flipped to true in lib/core/config.dart).
+  firebase_core: ^3.6.0
+  cloud_firestore: ^5.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter:
+  uses-material-design: true
+
+flutter_launcher_icons:
+  android: true
+  windows:
+    generate: true
+    image_path: "assets/icon.png"
+    icon_size: 256
+  image_path: "assets/icon.png"

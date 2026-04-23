@@ -24,7 +24,7 @@ Future<void> main() async {
         size: Size(1200, 800),
         minimumSize: Size(720, 560),
         center: true,
-        title: 'DeQuem-aVez',
+        title: 'De Quem a Vez?',
       ),
       () async {
         await windowManager.show();

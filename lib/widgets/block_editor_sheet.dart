@@ -78,12 +78,15 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
     final isEditing = widget.initial != null;
     final df = DateFormat('EEE, d MMM', 'pt_BR');
 
+    final media = MediaQuery.of(context);
     return Padding(
       padding: EdgeInsets.only(
         left: 16,
         right: 16,
         top: 8,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+        // viewInsets.bottom covers the keyboard; viewPadding.bottom covers the
+        // system navigation bar on Android.
+        bottom: media.viewInsets.bottom + media.viewPadding.bottom + 16,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -110,6 +113,9 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
           const SizedBox(height: 16),
           _label('Tipo de bloco'),
           SegmentedButton<_BlockShape>(
+            // Hide the check icon — on narrow phones it steals room from
+            // labels and forces "Manhã" to wrap to two lines.
+            showSelectedIcon: false,
             segments: const [
               ButtonSegment(
                 value: _BlockShape.fullDay,

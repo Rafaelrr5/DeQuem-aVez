@@ -10,7 +10,7 @@ class DeQuemAVezApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'DeQuem-aVez',
+      title: 'De Quem a Vez?',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       darkTheme: buildTheme(brightness: Brightness.dark),

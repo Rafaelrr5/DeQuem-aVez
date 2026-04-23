@@ -38,9 +38,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   Widget build(BuildContext context) {
     final monthLabel = DateFormat('MMMM yyyy', 'pt_BR').format(_month);
 
+    final isMobile = MediaQuery.of(context).size.width < 720;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('DeQuem-aVez'),
+        title: const Text('De Quem a Vez?'),
         actions: [
           IconButton(
             tooltip: 'Configurações',
@@ -61,6 +63,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         icon: const Icon(Icons.add),
         label: const Text('Novo bloco'),
       ),
+      // On mobile the upcoming strip lives in bottomNavigationBar so the
+      // Scaffold automatically lifts the FAB above it. On desktop the upcoming
+      // list is shown in a side panel instead.
+      bottomNavigationBar: isMobile ? _upcomingBottomBar() : null,
       body: Padding(
         padding: const EdgeInsets.all(12),
         child: AdaptiveLayout(
@@ -71,7 +77,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     );
   }
 
-  Widget _header(String monthLabel) => Row(
+  Widget _monthNav(String monthLabel) => Row(
         children: [
           IconButton(
             onPressed: _prev,
@@ -85,14 +91,23 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             onPressed: _next,
             icon: const Icon(Icons.chevron_right),
           ),
+        ],
+      );
+
+  Widget _desktopHeader(String monthLabel) => Row(
+        children: [
+          _monthNav(monthLabel),
           const Spacer(),
           const Flexible(child: FriendLegend()),
         ],
       );
 
   Widget _mobileLayout(String monthLabel) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _header(monthLabel),
+          _monthNav(monthLabel),
+          const SizedBox(height: 4),
+          const FriendLegend(),
           const SizedBox(height: 8),
           Expanded(
             child: MonthGrid(
@@ -103,10 +118,24 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   BlockEditorSheet.show(context, initial: block),
             ),
           ),
-          const SizedBox(height: 8),
-          _upcomingStrip(maxItems: 3),
         ],
       );
+
+  Widget? _upcomingBottomBar() {
+    final blocks = ref.watch(sortedBlocksProvider);
+    final today = DateTime.now();
+    final todaySlot = Block.slotOf(today, afternoon: false);
+    final hasAny = blocks.any((b) => b.endSlot >= todaySlot);
+    if (!hasAny) return null;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        // Extra right padding so chips don't tuck under the extended FAB.
+        padding: const EdgeInsets.fromLTRB(12, 4, 160, 4),
+        child: _upcomingStrip(maxItems: 3),
+      ),
+    );
+  }
 
   Widget _desktopLayout(String monthLabel) => Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,7 +144,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             flex: 3,
             child: Column(
               children: [
-                _header(monthLabel),
+                _desktopHeader(monthLabel),
                 const SizedBox(height: 8),
                 Expanded(
                   child: MonthGrid(

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -149,14 +150,32 @@ class MonthGrid extends ConsumerWidget {
 
     if (primaryBlock == null) return target;
 
-    // Cells on a block become draggable via long-press.
+    final payload = DragPayload(block: primaryBlock, grabbedDay: day);
+    final feedback = _dragFeedback(context, primaryBlock, friends);
+    final childWhenDragging = Opacity(opacity: 0.4, child: target);
+
+    // Desktop: immediate drag with the mouse. Mobile: long-press so taps still
+    // open the editor without accidental drags.
+    if (_isDesktopPlatform) {
+      return Draggable<DragPayload>(
+        data: payload,
+        feedback: feedback,
+        childWhenDragging: childWhenDragging,
+        child: target,
+      );
+    }
     return LongPressDraggable<DragPayload>(
-      data: DragPayload(block: primaryBlock, grabbedDay: day),
-      feedback: _dragFeedback(context, primaryBlock, friends),
-      childWhenDragging: Opacity(opacity: 0.4, child: target),
+      data: payload,
+      feedback: feedback,
+      childWhenDragging: childWhenDragging,
       child: target,
     );
   }
+
+  static bool get _isDesktopPlatform =>
+      defaultTargetPlatform == TargetPlatform.windows ||
+      defaultTargetPlatform == TargetPlatform.macOS ||
+      defaultTargetPlatform == TargetPlatform.linux;
 
   Widget _dragFeedback(
     BuildContext context,
